@@ -4,14 +4,14 @@ namespace BinaryObjectScanner.Data
     /// Represents a mapping from checker to detected protection
     /// </summary>
 #if NET20 || NET35
-    internal class CheckDictionary<T> : System.Collections.Generic.Dictionary<T, string> where T : notnull
+    internal class CheckDictionary<TKey> : System.Collections.Generic.Dictionary<TKey, string> where TKey : notnull
 #else
-    internal class CheckDictionary<T> : System.Collections.Concurrent.ConcurrentDictionary<T, string> where T : notnull
+    internal class CheckDictionary<TKey> : System.Collections.Concurrent.ConcurrentDictionary<TKey, string> where TKey : notnull
 #endif
     {
         /// <inheritdoc cref="System.Collections.Generic.Dictionary{TKey, TValue}.Add(TKey, TValue)"/>
         /// <remarks>Handles the proper Add implementation</remarks>
-        public void Append(T key, string? value)
+        public void Append(TKey key, string? value)
         {
             if (value is null || value.Trim().Length == 0)
                 return;

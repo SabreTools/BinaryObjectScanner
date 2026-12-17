@@ -5,5 +5,5 @@ namespace BinaryObjectScanner.Interfaces
     /// <summary>
     /// Mark a file type as being able to be detected
     /// </summary>
-    public interface IDetectable<T> : IDetectable where T : IWrapper { }
+    public interface IDetectable<TWrapper> : IDetectable where TWrapper : IWrapper { }
 }

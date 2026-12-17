@@ -103,16 +103,16 @@ namespace BinaryObjectScanner.Data
         /// <summary>
         /// Initialize all implementations of a type
         /// </summary>
-        private static T[] InitCheckClasses<T>()
-            => InitCheckClasses<T>(Assembly.GetExecutingAssembly());
+        private static TInterface[] InitCheckClasses<TInterface>()
+            => InitCheckClasses<TInterface>(Assembly.GetExecutingAssembly());
 
         /// <summary>
         /// Initialize all implementations of a type
         /// </summary>
-        private static T[] InitCheckClasses<T>(Assembly assembly)
+        private static TInterface[] InitCheckClasses<TInterface>(Assembly assembly)
         {
             // Get information from the type param
-            string? interfaceName = typeof(T).FullName;
+            string? interfaceName = typeof(TInterface).FullName;
             if (interfaceName is null)
                 return [];
 
@@ -132,7 +132,7 @@ namespace BinaryObjectScanner.Data
                 return [];
 
             // Loop through all types
-            List<T> classTypes = [];
+            List<TInterface> classTypes = [];
             foreach (Type? type in assemblyTypes)
             {
                 // Skip invalid types
@@ -149,7 +149,7 @@ namespace BinaryObjectScanner.Data
                     continue;
 
                 // Try to create a concrete instance of the type
-                var instance = (T?)Activator.CreateInstance(type);
+                var instance = (TInterface?)Activator.CreateInstance(type);
                 if (instance is not null)
                     classTypes.Add(instance);
             }

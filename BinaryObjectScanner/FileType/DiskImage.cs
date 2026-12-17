@@ -10,11 +10,11 @@ namespace BinaryObjectScanner.FileType
     /// <summary>
     /// Disk image file
     /// </summary>
-    public abstract class DiskImage<T> : DetectableBase<T>
-        where T : WrapperBase
+    public abstract class DiskImage<TWrapper> : DetectableBase<TWrapper>
+        where TWrapper : WrapperBase
     {
         /// <inheritdoc/>
-        public DiskImage(T wrapper) : base(wrapper) { }
+        public DiskImage(TWrapper wrapper) : base(wrapper) { }
 
         #region Check Runners
 
@@ -26,7 +26,7 @@ namespace BinaryObjectScanner.FileType
         /// <param name="includeDebug">True to include debug data, false otherwise</param>
         /// <returns>Set of protections in file, empty on error</returns>
         protected IDictionary<U, string> RunDiskImageChecks<U>(string file, U[] checks, bool includeDebug)
-            where U : IDiskImageCheck<T>
+            where U : IDiskImageCheck<TWrapper>
         {
             // Create the output dictionary
             var protections = new CheckDictionary<U>();

@@ -14,11 +14,11 @@ namespace BinaryObjectScanner.FileType
     /// <summary>
     /// Executable or library
     /// </summary>
-    public abstract class Executable<T> : DetectableBase<T>
-        where T : WrapperBase
+    public abstract class Executable<TWrapper> : DetectableBase<TWrapper>
+        where TWrapper : WrapperBase
     {
         /// <inheritdoc/>
-        public Executable(T wrapper) : base(wrapper) { }
+        public Executable(TWrapper wrapper) : base(wrapper) { }
 
         #region Check Runners
 
@@ -81,7 +81,7 @@ namespace BinaryObjectScanner.FileType
         /// <param name="includeDebug">True to include debug data, false otherwise</param>
         /// <returns>Set of protections in file, empty on error</returns>
         protected IDictionary<U, string> RunExecutableChecks<U>(string file, U[] checks, bool includeDebug)
-            where U : IExecutableCheck<T>
+            where U : IExecutableCheck<TWrapper>
         {
             // Create the output dictionary
             var protections = new CheckDictionary<U>();

@@ -7,20 +7,20 @@ namespace BinaryObjectScanner.FileType
     /// <summary>
     /// Base class for all standard detectable types with a wrapper
     /// </summary>
-    public abstract class DetectableBase<T> : DetectableBase, IDetectable<T> where T : IWrapper
+    public abstract class DetectableBase<TWrapper> : DetectableBase, IDetectable<TWrapper> where TWrapper : IWrapper
     {
         #region Protected Instance Variables
 
         /// <summary>
         /// Wrapper representing the detectable
         /// </summary>
-        protected readonly T _wrapper;
+        protected readonly TWrapper _wrapper;
 
         #endregion
 
         #region Constructors
 
-        public DetectableBase(T wrapper)
+        public DetectableBase(TWrapper wrapper)
         {
             _wrapper = wrapper;
         }
