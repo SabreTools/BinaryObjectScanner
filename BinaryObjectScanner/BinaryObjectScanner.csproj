@@ -7,6 +7,8 @@
         <CheckEolTargetFramework>false</CheckEolTargetFramework>
         <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <IncludeSymbols>true</IncludeSymbols>
+        <IsAotCompatible>false</IsAotCompatible> <!-- Enable when reflection is replaced or removed -->
+        <IsTrimmable>false</IsTrimmable> <!-- Enable when reflection is replaced or removed -->
         <LangVersion>latest</LangVersion>
         <NoWarn>CS0612</NoWarn>
         <Nullable>enable</Nullable>
@@ -15,6 +17,12 @@
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Version>3.10.0</Version>
         <WarningsNotAsErrors>NU5104</WarningsNotAsErrors>
+
+        <!-- Debug Properties -->
+        <!-- <VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility> -->
+
+        <!-- Ignore specific warnings for Blake3, BouncyCastle.Cryptography, and Nanook.GrindCore trim compatibility checks. The libraries are compatible, just not marked as such. -->
+        <!-- <WarningsNotAsErrors Condition="$(TargetFramework.StartsWith(`net10`)) OR $(TargetFramework.StartsWith(`net11`))">IL2125</WarningsNotAsErrors> -->
 
         <!-- Package Properties -->
         <Authors>Matt Nadareski</Authors>
