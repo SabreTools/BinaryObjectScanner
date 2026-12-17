@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-
 #if NETCOREAPP
 using System.Text.Json;
+using System.Text.Json.Serialization;
 #endif
 using BinaryObjectScanner;
 using SabreTools.CommandLine;
@@ -12,6 +12,13 @@ using SabreTools.CommandLine.Inputs;
 
 namespace ProtectionScan.Features
 {
+#if NETCOREAPP
+    [JsonSerializable(typeof(Dictionary<string, List<string>>))]
+    [JsonSerializable(typeof(Dictionary<string, object>))]
+    [JsonSourceGenerationOptions(WriteIndented = true)]
+    internal partial class NestedDictionaryContext : JsonSerializerContext { }
+#endif
+
     internal sealed class MainFeature : Feature
     {
         #region Feature Definition
@@ -275,7 +282,6 @@ namespace ProtectionScan.Features
 
             try
             {
-                var jsonSerializerOptions = new JsonSerializerOptions { WriteIndented = true };
                 string serializedData;
 
                 if (Nested)
@@ -319,12 +325,12 @@ namespace ProtectionScan.Features
                     }
 
                     // Create the output data
-                    serializedData = JsonSerializer.Serialize(nestedDictionary, jsonSerializerOptions);
+                    serializedData = JsonSerializer.Serialize(nestedDictionary, NestedDictionaryContext.Default.DictionaryStringObject);
                 }
                 else
                 {
                     // Create the output data
-                    serializedData = JsonSerializer.Serialize(protections, jsonSerializerOptions);
+                    serializedData = JsonSerializer.Serialize(protections, NestedDictionaryContext.Default.DictionaryStringListString);
                 }
 
                 // Write the output data
