@@ -13,6 +13,13 @@ namespace BinaryObjectScanner.Test.Data
         }
 
         [Fact]
+        public void ISO9660CheckClasses_Populated()
+        {
+            var actual = StaticChecks.ISO9660CheckClasses;
+            Assert.Equal(8, actual.Length);
+        }
+
+        [Fact]
         public void LinearExecutableCheckClasses_Empty()
         {
             var actual = StaticChecks.LinearExecutableCheckClasses;
