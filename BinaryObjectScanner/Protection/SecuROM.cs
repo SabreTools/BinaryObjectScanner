@@ -15,32 +15,46 @@ namespace BinaryObjectScanner.Protection
 {
     // TODO: Investigate SecuROM for Macintosh
     // TODO: Think of a way to detect dfe
-    public partial class SecuROM : IDiskImageCheck<ISO9660>, IExecutableCheck<PortableExecutable>, IPathCheck
+    public partial class SecuROM : IDiskImageCheck<ISO9660>, IDiskImageCheck<UDF>, IExecutableCheck<PortableExecutable>, IPathCheck
     {
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, ISO9660 diskImage, bool includeDebug)
         {
-
             if (diskImage.VolumeDescriptorSet.Length == 0)
                 return null;
             if (diskImage.VolumeDescriptorSet[0] is not PrimaryVolumeDescriptor pvd)
                 return null;
 
+            var applicationUse = pvd.ApplicationUse;
+            var reserved653Bytes = pvd.Reserved653Bytes;
+
+            return CheckDiskImage(applicationUse, reserved653Bytes, includeDebug);
+        }
+
+        /// <inheritdoc/>
+        public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
+        {
+            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved, out byte[] applicationIdentifier,
+                    out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier, out uint volumeSpaceSize))
+                return CheckDiskImage(applicationUse, reserved, includeDebug);
+
+            return null;
+        }
+
+        public string? CheckDiskImage(byte[] applicationUse, byte[] reserved653Bytes, bool includeDebug)
+        {
             // Application Use is too inconsistent to include or exclude
 
             // There needs to be noteworthy data in the reserved 653 bytes
-            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd.Reserved653Bytes))
+            if (!FileType.ISO9660.NoteworthyReserved653Bytes(reserved653Bytes))
                 return null;
-
-            var applicationUse = pvd.ApplicationUse;
-            var reserved653Bytes = pvd.Reserved653Bytes;
 
             #region Read Application Use
 
             var offset = 0;
 
             // Either there's nothing of note, or it's empty other than a 4-byte value at the start.
-            if (FileType.ISO9660.NoteworthyApplicationUse(pvd.ApplicationUse))
+            if (FileType.ISO9660.NoteworthyApplicationUse(applicationUse))
             {
                 uint appUseUint = applicationUse.ReadUInt32LittleEndian(ref offset);
                 var appUseZeroBytes = applicationUse.ReadBytes(ref offset, 508);

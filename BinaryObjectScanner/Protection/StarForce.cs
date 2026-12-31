@@ -12,7 +12,7 @@ using SabreTools.Wrappers;
 #pragma warning disable SYSLIB1045 // Convert to 'GeneratedRegexAttribute'
 namespace BinaryObjectScanner.Protection
 {
-    public class StarForce : IDiskImageCheck<ISO9660>, IExecutableCheck<PortableExecutable>, IPathCheck
+    public class StarForce : IDiskImageCheck<ISO9660>, IDiskImageCheck<UDF>, IExecutableCheck<PortableExecutable>, IPathCheck
     {
         /// <summary>
         /// If a StarForce Keyless hash is known to not fit the format, but is in some way a one-off.
@@ -31,10 +31,31 @@ namespace BinaryObjectScanner.Protection
             if (diskImage.VolumeDescriptorSet[0] is not PrimaryVolumeDescriptor pvd)
                 return null;
 
+            var applicationUse = pvd.ApplicationUse;
+            var reserved653Bytes = pvd.Reserved653Bytes;
+            var dataPreparerIdentifier = pvd.DataPreparerIdentifier;
+            var volumeSpaceSize = (int)pvd.VolumeSpaceSize;
+
+            return CheckDiskImage(applicationUse, reserved653Bytes, dataPreparerIdentifier, (uint)volumeSpaceSize, includeDebug);
+        }
+
+        /// <inheritdoc/>
+        public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
+        {
+            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved, out byte[] applicationIdentifier,
+                    out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier, out uint volumeSpaceSize))
+                return CheckDiskImage(applicationUse, reserved, dataPreparerIdentifier, volumeSpaceSize, includeDebug);
+
+            return null;
+        }
+
+        public string? CheckDiskImage(byte[] applicationUse, byte[] reserved653Bytes,
+            byte[] dataPreparerIdentifier, uint volumeSpaceSize, bool includeDebug)
+        {
             int offset = 0;
 
             // StarForce Keyless check: the key is stored in the Data Preparer identifier.
-            string? dataPreparerIdentiferString = pvd.DataPreparerIdentifier.ReadNullTerminatedAnsiString(ref offset)?.Trim();
+            string? dataPreparerIdentiferString = dataPreparerIdentifier.ReadNullTerminatedAnsiString(ref offset)?.Trim();
 
             if (dataPreparerIdentiferString is not null
                 && dataPreparerIdentiferString.Length != 0
@@ -70,21 +91,20 @@ namespace BinaryObjectScanner.Protection
             // safe. The rest of the data is all 0x00. Not many starforce discs have this, but some do, and it's
             // currently the only known non-keyless check. Redump ID 60266, 72531, 87181, 91734, 106732, 105356, 74578,
             // 78200 are some examples.
-            if (FileType.ISO9660.NoteworthyApplicationUse(pvd.ApplicationUse))
+            if (FileType.ISO9660.NoteworthyApplicationUse(applicationUse))
                 return null;
 
-            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd.Reserved653Bytes))
+            if (!FileType.ISO9660.NoteworthyReserved653Bytes(reserved653Bytes))
                 return null;
 
             offset = 0;
 
-            var reserved653Bytes = pvd.Reserved653Bytes;
             uint initialValue = reserved653Bytes.ReadUInt32LittleEndian(ref offset);
             var zeroBytes = reserved653Bytes.ReadBytes(ref offset, 649);
 
             // It's unfortunately not known to be possible to detect many non-keyless StarForce discs, so some will slip
             // through here.
-            if (initialValue > pvd.VolumeSpaceSize || initialValue + 500 < pvd.VolumeSpaceSize || !Array.TrueForAll(zeroBytes, b => b == 0x00))
+            if (initialValue > volumeSpaceSize || initialValue + 500 < volumeSpaceSize || !Array.TrueForAll(zeroBytes, b => b == 0x00))
                 return null;
 
             return "StarForce";

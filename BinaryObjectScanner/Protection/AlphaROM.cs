@@ -45,22 +45,64 @@ namespace BinaryObjectScanner.Protection
     //      - SETTEC0000SETTEC1111
     //      - SOFTWARE\SETTEC
     // TODO: Are there version numbers?
-    public class AlphaROM : IDiskImageCheck<ISO9660>, IExecutableCheck<PortableExecutable>
+    public class AlphaROM : IDiskImageCheck<ISO9660>, IDiskImageCheck<UDF>, IExecutableCheck<PortableExecutable>
     {
+
+        /// <inheritdoc/>
+        public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
+        {
+            /* TODO: Never happens at the moment since UDF won't be checked if ISO9660 is, and no AlphaROM discs have
+               yet been found without ISO9660. This is probably preferable behavior in general for every other protection,
+               but it would be nice to prioritize UDF for AlphaROM discs. That probably won't be possible, though.*/
+
+            /* Alpharom discs have the string "Settec" (the company behind alpharom) littered around several places.
+               It's consistent between all discs (except early pre-UDF ones), although the alphanumeric string prefix in
+               the Volume Serial/Set Identifier varies between discs, but the 3x Settec string after is consistent.
+
+               Example from RID 84372, output taken from Aaru
+               Volume Serial: 2E464D318SettecSettecSettec
+               Application Identifier: *Settec
+               System Identifier: *Settec
+               Volume Set identifier: 2E464D318SettecSettecSettec
+
+               The same disc in ST.Serialization:
+
+               Unsure where Volume Serial is
+               Application Identifier is all 0x00, despite Aaru pulling *Settec for it
+               System Identifier appears to be Implementation Identifier(?); either way, it contains *Settec
+               Volume Set identifier is almost the same, although it's read as "\b2E464D318SettecSettecSettec" /
+               "{0x08}2E464D318SettecSettecSettec". Unsure if ST.Serialization is off by one, or if Aaru is trimming it.
+
+               At the moment, just Implementation Identifier will be checked. More could be checked with further
+               research, but probably not needed anyways.
+             */
+
+            if (diskImage.VolumeDescriptorSequence[0] is SabreTools.Data.Models.UDF.PrimaryVolumeDescriptor pvd)
+            {
+                int offset = 0;
+                var implementationIdentifierString = pvd.ImplementationIdentifier.Identifier.ReadNullTerminatedAnsiString(ref offset)?.Trim();
+                if (implementationIdentifierString == "*Settec")
+                    return "Alpha-ROM";
+            }
+
+            return null;
+        }
+
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, ISO9660 diskImage, bool includeDebug)
         {
-            // Checks can be made even easier once UDF support exists, as most (although not all, some early discs like
-            // redump ID 124111 have no UDF partition) discs have "Settec" slathered over every field UDF lets them.
-
             if (diskImage.VolumeDescriptorSet.Length == 0)
                 return null;
             if (diskImage.VolumeDescriptorSet[0] is not PrimaryVolumeDescriptor pvd)
                 return null;
 
+            // Checks can be made even easier by checking UDF instead, as most (although not all, some early discs like
+            // redump ID 124111 have no UDF partition) discs have "Settec" slathered over every field UDF lets them.
+
             // Disc has varying (but observed to at least always be larger than 14) length
             // application identifier string made up of numbers and capital letters.
             // TODO: triple-check that length is never below 14
+
             int offset = 0;
             var applicationIdentifierString = pvd.ApplicationIdentifier.ReadNullTerminatedAnsiString(ref offset)?.Trim();
             if (applicationIdentifierString is null || applicationIdentifierString.Length < 14)

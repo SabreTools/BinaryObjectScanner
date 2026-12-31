@@ -33,22 +33,20 @@ namespace BinaryObjectScanner.Protection
             var applicationUse = pvd.ApplicationUse;
             var reserved653Bytes = pvd.Reserved653Bytes;
 
-            return DiskImageChecker(file, applicationUse, reserved653Bytes, includeDebug);
+            return CheckDiskImage(applicationUse, reserved653Bytes, includeDebug);
         }
 
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
         {
-            var x = diskImage.VolumeRecognitionSequence[0];
-            //var applicationUseData = FileType.UDF.ApplicationUseData();
-            //if (diskImage.ApplicationUseData != null && diskImage.Reserved653Bytes != null)
-            //    return DiskImageChecker(file, diskImage.ApplicationUseData, diskImage.Reserved653Bytes, includeDebug);
+            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved, out byte[] applicationIdentifier,
+                    out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier, out uint volumeSpaceSize))
+                return CheckDiskImage(applicationUse, reserved, includeDebug);
 
-            Console.WriteLine("a");
             return null;
         }
 
-        public string? DiskImageChecker(string file, byte[] applicationUse, byte[] reserved653Bytes, bool includeDebug)
+        public string? CheckDiskImage(byte[] applicationUse, byte[] reserved653Bytes, bool includeDebug)
         {
             #region RipGuard
 
