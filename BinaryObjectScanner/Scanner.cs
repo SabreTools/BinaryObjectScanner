@@ -544,6 +544,7 @@ namespace BinaryObjectScanner
                 RealArcadeInstaller obj => new FileType.RealArcadeInstaller(obj),
                 RealArcadeMezzanine obj => new FileType.RealArcadeMezzanine(obj),
                 SFFS obj => new FileType.SFFS(obj),
+                UDF obj => new FileType.UDF(obj),
 
                 // Fall back on the file type for types not implemented in Serialization
 #pragma warning disable IDE0072

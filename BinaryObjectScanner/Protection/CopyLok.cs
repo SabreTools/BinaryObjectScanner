@@ -33,10 +33,10 @@ namespace BinaryObjectScanner.Protection
             if (diskImage.VolumeDescriptorSet[0] is not PrimaryVolumeDescriptor pvd)
                 return null;
 
-            if (!FileType.ISO9660.NoteworthyApplicationUse(pvd))
+            if (!FileType.ISO9660.NoteworthyApplicationUse(pvd.ApplicationUse))
                 return null;
 
-            if (FileType.ISO9660.NoteworthyReserved653Bytes(pvd))
+            if (FileType.ISO9660.NoteworthyReserved653Bytes(pvd.Reserved653Bytes))
                 return null;
 
             int offset = 0;

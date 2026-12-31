@@ -13,22 +13,39 @@ namespace BinaryObjectScanner.Protection
 {
     // This protection was called VOB ProtectCD / ProtectDVD in versions prior to 6
     // ProtectDISC 9/10 checks for the presence of CSS on the disc to run, but don't encrypt any sectors or check for keys. Confirmed in Redump entries 78367 and 110095.
-    public class ProtectDISC : IDiskImageCheck<ISO9660>, IExecutableCheck<PortableExecutable>, IPathCheck
+    public class ProtectDISC : IDiskImageCheck<ISO9660>, IDiskImageCheck<UDF>, IExecutableCheck<PortableExecutable>, IPathCheck
     {
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, ISO9660 diskImage, bool includeDebug)
         {
-            // If false positives occur on ProtectDiSC for some reason, there's a bit in the reserved bytes that
-            // can be checked. Not bothering since this doesn't work for ProtectCD/DVD 6.x discs, which use otherwise
-            // the same check anyways.
-
             if (diskImage.VolumeDescriptorSet.Length == 0)
                 return null;
             if (diskImage.VolumeDescriptorSet[0] is not PrimaryVolumeDescriptor pvd)
                 return null;
 
+            var copyrightFileIdentifier = pvd.CopyrightFileIdentifier;
+
+            return CheckDiskImage(copyrightFileIdentifier, includeDebug);
+        }
+
+        /// <inheritdoc/>
+        public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
+        {
+            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved,
+                    out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier))
+                return CheckDiskImage(copyrightFileIdentifier, includeDebug);
+
+            return null;
+        }
+
+        public string? CheckDiskImage(byte[] copyrightFileIdentifier, bool includeDebug)
+        {
+            // If false positives occur on ProtectDiSC for some reason, there's a bit in the reserved bytes that
+            // can be checked. Not bothering since this doesn't work for ProtectCD/DVD 6.x discs, which use otherwise
+            // the same check anyways.
+
             int offset = 0;
-            var copyrightString = pvd.CopyrightFileIdentifier.ReadNullTerminatedAnsiString(ref offset);
+            var copyrightString = copyrightFileIdentifier.ReadNullTerminatedAnsiString(ref offset);
             if (copyrightString is null || copyrightString.Length < 19)
                 return null;
 

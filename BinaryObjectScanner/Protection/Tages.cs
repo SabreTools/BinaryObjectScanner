@@ -21,15 +21,31 @@ namespace BinaryObjectScanner.Protection
             if (diskImage.VolumeDescriptorSet[0] is not PrimaryVolumeDescriptor pvd)
                 return null;
 
+            var applicationUse = pvd.ApplicationUse;
+            var reserved653Bytes = pvd.Reserved653Bytes;
+
+            return CheckDiskImage(applicationUse, reserved653Bytes, includeDebug);
+        }
+
+        /// <inheritdoc/>
+        public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
+        {
+            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved,
+                    out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier))
+                return CheckDiskImage(applicationUse, reserved, includeDebug);
+
+            return null;
+        }
+
+        public string? CheckDiskImage(byte[] applicationUse, byte[] reserved653Bytes, bool includeDebug)
+        {
             // There needs to be noteworthy application use data.
-            if (!FileType.ISO9660.NoteworthyApplicationUse(pvd))
+            if (!FileType.ISO9660.NoteworthyApplicationUse(applicationUse))
                 return null;
 
             // There should not be noteworthy data in the reserved 653 bytes
-            if (FileType.ISO9660.NoteworthyReserved653Bytes(pvd))
+            if (FileType.ISO9660.NoteworthyReserved653Bytes(reserved653Bytes))
                 return null;
-
-            var applicationUse = pvd.ApplicationUse;
 
             // Non-early tages either has all 512 bytes of the AU data full of data, or only the last 128.
             if (FileType.ISO9660.IsPureData(applicationUse))
