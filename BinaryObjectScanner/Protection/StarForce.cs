@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using BinaryObjectScanner.Interfaces;
-using SabreTools.Data.Models.ISO9660;
+using SabreTools.Data.Models.UDF;
 using SabreTools.IO.Extensions;
 using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
 using SabreTools.Text.Extensions;
 using SabreTools.Wrappers;
+using PrimaryVolumeDescriptor = SabreTools.Data.Models.ISO9660.PrimaryVolumeDescriptor;
 
 #pragma warning disable SYSLIB1045 // Convert to 'GeneratedRegexAttribute'
 namespace BinaryObjectScanner.Protection
@@ -42,9 +43,18 @@ namespace BinaryObjectScanner.Protection
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
         {
-            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved, out byte[] applicationIdentifier,
-                    out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier, out uint volumeSpaceSize))
-                return CheckDiskImage(applicationUse, reserved, dataPreparerIdentifier, volumeSpaceSize, includeDebug);
+            foreach (var vds in diskImage.VolumeDescriptorSequence)
+            {
+                // Should generally be diskImage.VolumeDescriptorSequence[2], but I'm not familiar enough with UDF to
+                // know if this is always the case. Size is needed for later check.
+                if (vds is PartitionDescriptor pd)
+                {
+                    uint volumeSpaceSize = pd.PartitionLength;
+                    if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved,
+                            out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier))
+                        return CheckDiskImage(applicationUse, reserved, dataPreparerIdentifier, volumeSpaceSize, includeDebug);
+                }
+            }
 
             return null;
         }

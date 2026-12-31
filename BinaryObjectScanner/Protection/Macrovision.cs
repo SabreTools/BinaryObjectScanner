@@ -39,8 +39,8 @@ namespace BinaryObjectScanner.Protection
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
         {
-            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved, out byte[] applicationIdentifier,
-                    out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier, out uint volumeSpaceSize))
+            if (FileType.UDF.GetIsoInfo(diskImage, out byte[] applicationUse, out byte[] reserved,
+                    out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier))
                 return CheckDiskImage(applicationUse, reserved, includeDebug);
 
             return null;

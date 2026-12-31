@@ -50,21 +50,15 @@ namespace BinaryObjectScanner.FileType
         /// Gets bytes relevant to protection from the ISO9660 Application Use area
         /// </summary>
         public static bool GetIsoInfo(SabreTools.Wrappers.UDF diskImage, out byte[] applicationUse, out byte[] reserved,
-            out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier,
-            out uint volumeSpaceSize)
+            out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier)
         {
             // TODO: can this ever be null or crash? Returning a boolean in case I have to if == null this later
 
             // Gets all bytes following the first 7 in where the ISO9660 PVD sector would be
             var pvd = diskImage.VolumeRecognitionSequence[0].StructureData;
 
-            // Start of volume space size
-            int offset = 73;
-            var volumeSpaceSizeBoth = pvd.ReadUInt32BothEndian(ref offset);
-            volumeSpaceSize = (uint)volumeSpaceSizeBoth;
-
             // Start of the Data Preparer Identifier
-            offset = 439;
+            int offset = 439;
 
             // Read app and copyright identifier area
             dataPreparerIdentifier = pvd.ReadBytes(ref offset, 128);
