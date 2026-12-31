@@ -47,7 +47,6 @@ namespace BinaryObjectScanner.Protection
     // TODO: Are there version numbers?
     public class AlphaROM : IDiskImageCheck<ISO9660>, IDiskImageCheck<UDF>, IExecutableCheck<PortableExecutable>
     {
-
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
         {
@@ -80,7 +79,8 @@ namespace BinaryObjectScanner.Protection
             if (diskImage.VolumeDescriptorSequence[0] is SabreTools.Data.Models.UDF.PrimaryVolumeDescriptor pvd)
             {
                 int offset = 0;
-                var implementationIdentifierString = pvd.ImplementationIdentifier.Identifier.ReadNullTerminatedAnsiString(ref offset)?.Trim();
+                var implementationIdentifierString = pvd.ImplementationIdentifier.Identifier
+                    .ReadNullTerminatedAnsiString(ref offset)?.Trim();
                 if (implementationIdentifierString == "*Settec")
                     return "Alpha-ROM";
             }

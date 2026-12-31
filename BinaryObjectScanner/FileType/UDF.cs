@@ -44,14 +44,14 @@ namespace BinaryObjectScanner.FileType
             return string.Join(";", [.. protectionList]);
         }
 
-
         /* TODO: is there any way I can cache this? */
 
         /// <summary>
         /// Gets bytes relevant to protection from the ISO9660 Application Use area
         /// </summary>
         public static bool GetIsoInfo(SabreTools.Wrappers.UDF diskImage, out byte[] applicationUse, out byte[] reserved,
-            out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier, out uint volumeSpaceSize)
+            out byte[] applicationIdentifier, out byte[] copyrightFileIdentifier, out byte[] dataPreparerIdentifier,
+            out uint volumeSpaceSize)
         {
             // TODO: can this ever be null or crash? Returning a boolean in case I have to if == null this later
 
