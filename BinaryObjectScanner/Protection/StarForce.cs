@@ -70,10 +70,10 @@ namespace BinaryObjectScanner.Protection
             // safe. The rest of the data is all 0x00. Not many starforce discs have this, but some do, and it's
             // currently the only known non-keyless check. Redump ID 60266, 72531, 87181, 91734, 106732, 105356, 74578,
             // 78200 are some examples.
-            if (FileType.ISO9660.NoteworthyApplicationUse(pvd))
+            if (FileType.ISO9660.NoteworthyApplicationUse(pvd.ApplicationUse))
                 return null;
 
-            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd))
+            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd.Reserved653Bytes))
                 return null;
 
             offset = 0;

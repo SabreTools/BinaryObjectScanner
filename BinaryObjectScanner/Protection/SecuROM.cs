@@ -29,7 +29,7 @@ namespace BinaryObjectScanner.Protection
             // Application Use is too inconsistent to include or exclude
 
             // There needs to be noteworthy data in the reserved 653 bytes
-            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd))
+            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd.Reserved653Bytes))
                 return null;
 
             var applicationUse = pvd.ApplicationUse;
@@ -40,7 +40,7 @@ namespace BinaryObjectScanner.Protection
             var offset = 0;
 
             // Either there's nothing of note, or it's empty other than a 4-byte value at the start.
-            if (FileType.ISO9660.NoteworthyApplicationUse(pvd))
+            if (FileType.ISO9660.NoteworthyApplicationUse(pvd.ApplicationUse))
             {
                 uint appUseUint = applicationUse.ReadUInt32LittleEndian(ref offset);
                 var appUseZeroBytes = applicationUse.ReadBytes(ref offset, 508);

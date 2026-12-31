@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.IO;
 using BinaryObjectScanner.Interfaces;
-using SabreTools.Data.Models.ISO9660;
+using SabreTools.Data.Models.UDF;
 using SabreTools.IO.Extensions;
 using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
 using SabreTools.Text.Extensions;
 using SabreTools.Wrappers;
+using PrimaryVolumeDescriptor = SabreTools.Data.Models.ISO9660.PrimaryVolumeDescriptor;
 
 #pragma warning disable IDE0060 // Remove unused parameter
 namespace BinaryObjectScanner.Protection
@@ -19,7 +20,7 @@ namespace BinaryObjectScanner.Protection
     /// Macrovision Corporation CD-ROM Unauthorized Copying Study: https://web.archive.org/web/20011005161810/http://www.macrovision.com/solutions/software/cdrom/images/Games_CD-ROM_Study.PDF
     /// List of trademarks associated with Marovision: https://tmsearch.uspto.gov/bin/showfield?f=toc&state=4804%3Au8wykd.5.1&p_search=searchss&p_L=50&BackReference=&p_plural=yes&p_s_PARA1=&p_tagrepl%7E%3A=PARA1%24LD&expr=PARA1+AND+PARA2&p_s_PARA2=macrovision&p_tagrepl%7E%3A=PARA2%24ALL&p_op_ALL=AND&a_default=search&a_search=Submit+Query&a_search=Submit+Query
     /// </summary>
-    public partial class Macrovision : IDiskImageCheck<ISO9660>, IExecutableCheck<NewExecutable>, IExecutableCheck<PortableExecutable>, IPathCheck
+    public partial class Macrovision : IDiskImageCheck<ISO9660>, IDiskImageCheck<UDF>, IExecutableCheck<NewExecutable>, IExecutableCheck<PortableExecutable>, IPathCheck
     {
         /// <inheritdoc/>
         public string? CheckDiskImage(string file, ISO9660 diskImage, bool includeDebug)
@@ -32,6 +33,23 @@ namespace BinaryObjectScanner.Protection
             var applicationUse = pvd.ApplicationUse;
             var reserved653Bytes = pvd.Reserved653Bytes;
 
+            return DiskImageChecker(file, applicationUse, reserved653Bytes, includeDebug);
+        }
+
+        /// <inheritdoc/>
+        public string? CheckDiskImage(string file, UDF diskImage, bool includeDebug)
+        {
+            var x = diskImage.VolumeRecognitionSequence[0];
+            //var applicationUseData = FileType.UDF.ApplicationUseData();
+            //if (diskImage.ApplicationUseData != null && diskImage.Reserved653Bytes != null)
+            //    return DiskImageChecker(file, diskImage.ApplicationUseData, diskImage.Reserved653Bytes, includeDebug);
+
+            Console.WriteLine("a");
+            return null;
+        }
+
+        public string? DiskImageChecker(string file, byte[] applicationUse, byte[] reserved653Bytes, bool includeDebug)
+        {
             #region RipGuard
 
             // Macrovision RipGuard protected DVDs have the string "MVSNRGFP" at the start of the application use, followed
@@ -49,13 +67,13 @@ namespace BinaryObjectScanner.Protection
 
             #region SafeDisc
 
-            if (!FileType.ISO9660.NoteworthyApplicationUse(pvd))
+            if (!FileType.ISO9660.NoteworthyApplicationUse(applicationUse))
                 return null;
 
             // Early SafeDisc actually doesn't cross into reserved bytes. Regardless, SafeDisc CD is easy enough to
             // identify for obvious other reasons, so there's not much point in potentially running into false positives.
 
-            if (!FileType.ISO9660.NoteworthyReserved653Bytes(pvd))
+            if (!FileType.ISO9660.NoteworthyReserved653Bytes(reserved653Bytes))
                 return null;
 
             #region Read Application Use

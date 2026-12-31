@@ -96,6 +96,18 @@ namespace BinaryObjectScanner.Data
             private set;
         }
 
+        /// <summary>
+        /// Cache for all IDiskImageCheck<UDF> types
+        /// </summary>
+        public static IDiskImageCheck<UDF>[] UDFCheckClasses
+        {
+            get
+            {
+                field ??= InitCheckClasses<IDiskImageCheck<UDF>>();
+                return field;
+            }
+        }
+
         #endregion
 
         #region Helpers

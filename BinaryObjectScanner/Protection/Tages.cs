@@ -22,11 +22,11 @@ namespace BinaryObjectScanner.Protection
                 return null;
 
             // There needs to be noteworthy application use data.
-            if (!FileType.ISO9660.NoteworthyApplicationUse(pvd))
+            if (!FileType.ISO9660.NoteworthyApplicationUse(pvd.ApplicationUse))
                 return null;
 
             // There should not be noteworthy data in the reserved 653 bytes
-            if (FileType.ISO9660.NoteworthyReserved653Bytes(pvd))
+            if (FileType.ISO9660.NoteworthyReserved653Bytes(pvd.Reserved653Bytes))
                 return null;
 
             var applicationUse = pvd.ApplicationUse;
